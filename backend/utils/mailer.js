@@ -1,25 +1,29 @@
 const nodemailer = require('nodemailer');
 
-// Hardcode config to eliminate variable issues
+// Generic Config (Defaults to SMTP2GO as requested)
+const host = (process.env.SMTP_HOST || 'mail.smtp2go.com').trim();
+const secure = String(process.env.SMTP_SECURE || 'false').toLowerCase() === 'true';
+const port = Number(process.env.SMTP_PORT || 2525);
+
 const config = {
-  host: 'smtp.gmail.com',
-  port: 587,
-  secure: false, // Use STARTTLS
+  host: host,
+  port: port,
+  secure: secure,
   auth: process.env.SMTP_USER && process.env.SMTP_PASS ? {
     user: (process.env.SMTP_USER || '').trim(),
     pass: (process.env.SMTP_PASS || '').trim(),
   } : undefined,
 
-  // Enable Pooling to reuse connections (better for Gmail)
+  // Enable Pooling
   pool: true,
   maxConnections: 1,
 
   // Network settings
-  family: 4,
+  // family: 4, // Removed forced IPv4 as SendGrid handles IPv6 well usually, but can re-add if needed
   logger: true,
   debug: true,
 
-  // Relax TLS to avoid handshake timeouts on strict networks
+  // Relax TLS
   tls: {
     rejectUnauthorized: false
   },
@@ -30,12 +34,11 @@ const config = {
   socketTimeout: 30000
 };
 
-console.log('Using Explicit Config:', {
+console.log('Using SMTP Config:', {
   host: config.host,
   port: config.port,
   secure: config.secure,
-  user: config.auth?.user ? 'Set' : 'Missing',
-  family: 4
+  user: config.auth?.user ? 'Set' : 'Missing'
 });
 
 const transporter = nodemailer.createTransport(config);
