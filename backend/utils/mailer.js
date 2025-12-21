@@ -16,9 +16,9 @@ const config = {
   debug: true,
 
   // Aggressive timeouts for cloud environments
-  connectionTimeout: 20000, // 20s
-  greetingTimeout: 20000,
-  socketTimeout: 20000
+  connectionTimeout: 60000, // 60s
+  greetingTimeout: 30000,
+  socketTimeout: 60000
 };
 
 console.log('Using Explicit Config:', {
@@ -30,6 +30,18 @@ console.log('Using Explicit Config:', {
 });
 
 const transporter = nodemailer.createTransport(config);
+
+const verifySmtp = async () => {
+  try {
+    console.log('Verifying SMTP connection...');
+    await transporter.verify();
+    console.log('✅ SMTP Connection Verified! Ready to send emails.');
+    return true;
+  } catch (error) {
+    console.error('❌ SMTP Connection Failed:', error.message);
+    return false;
+  }
+};
 
 async function sendMail({ to, subject, text, html, from }) {
   if (!to) throw new Error('sendMail: "to" is required');
@@ -53,4 +65,4 @@ async function sendMail({ to, subject, text, html, from }) {
   }
 }
 
-module.exports = { sendMail };
+module.exports = { sendMail, verifySmtp };

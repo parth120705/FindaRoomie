@@ -22,7 +22,11 @@ const RoomChat = require('./models/RoomChat');
 const app = express();
 const server = createServer(app);
 
-connectDB();
+const { verifySmtp } = require('./utils/mailer');
+// ...
+connectDB().then(() => {
+  verifySmtp();
+});
 
 app.use(helmet());
 
