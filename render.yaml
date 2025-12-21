@@ -10,10 +10,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: CLIENT_URL
-        fromService:
-          type: web
-          name: findaroomie-frontend
-          property: url
+        value: https://YOUR_FRONTEND_URL.onrender.com # UPDATE THIS MANUALLY AFTER DEPLOYMENT
       # User MUST add these manually in Dashboard:
       # - MONGO_URI
       # - JWT_SECRET
@@ -31,7 +28,4 @@ services:
     staticPublishPath: ./dist
     envVars:
       - key: VITE_API_URL
-        fromService:
-          type: web
-          name: findaroomie-backend
-          property: url
+        value: https://findaroomie-backend.onrender.com # CHECK IF THIS MATCHES YOUR BACKEND URL
