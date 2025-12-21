@@ -1,29 +1,27 @@
 const nodemailer = require('nodemailer');
 
-
-const host = (process.env.SMTP_HOST || '').trim();
-const isGmail = host === 'smtp.gmail.com';
-
+// Hardcode config to eliminate variable issues and force strict SSL
 const config = {
-  ...(isGmail ? { service: 'gmail' } : {
-    host: host,
-    port: Number(process.env.SMTP_PORT || 587),
-    secure: String(process.env.SMTP_SECURE || '').toLowerCase() === 'true' || Number(process.env.SMTP_PORT) === 465,
-  }),
+  host: 'smtp.gmail.com',
+  port: 465,
+  secure: true, // Force SSL
   auth: process.env.SMTP_USER && process.env.SMTP_PASS ? {
     user: (process.env.SMTP_USER || '').trim(),
     pass: (process.env.SMTP_PASS || '').trim(),
   } : undefined,
-  family: 4, // Force IPv4
+
+  // Network settings
+  family: 4, // Force IPv4 to avoid IPv6 timeouts
   logger: true,
   debug: true,
-  connectionTimeout: 10000,
-  greetingTimeout: 5000,
-  socketTimeout: 10000
+
+  // Aggressive timeouts for cloud environments
+  connectionTimeout: 20000, // 20s
+  greetingTimeout: 20000,
+  socketTimeout: 20000
 };
 
-console.log('Nodemailer Config:', {
-  service: config.service,
+console.log('Using Explicit Config:', {
   host: config.host,
   port: config.port,
   secure: config.secure,
