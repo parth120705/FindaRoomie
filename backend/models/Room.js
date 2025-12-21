@@ -138,7 +138,7 @@ const roomSchema = new mongoose.Schema({
       required: [true, 'Please provide availability date']
     },
     leaseDuration: {
-      min: { type: Number, default: 1 }, 
+      min: { type: Number, default: 1 },
       max: { type: Number, default: 12 }
     }
   },
@@ -192,11 +192,11 @@ roomSchema.index({
   'location.city': 'text'
 });
 
-roomSchema.virtual('fullAddress').get(function() {
+roomSchema.virtual('fullAddress').get(function () {
   return `${this.location.address}, ${this.location.city}, ${this.location.state} ${this.location.zipCode}`;
 });
 
-roomSchema.methods.incrementViews = function() {
+roomSchema.methods.incrementViews = function () {
   this.views += 1;
   return this.save({ validateBeforeSave: false });
 };

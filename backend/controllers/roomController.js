@@ -2,6 +2,7 @@ const { validationResult } = require('express-validator');
 const asyncHandler = require('../utils/asyncHandler');
 const ErrorResponse = require('../utils/errorResponse');
 const { uploadMultipleImages, deleteFromCloudinary } = require('../utils/cloudinary');
+const geocoder = require('../utils/geocoder');
 const Room = require('../models/Room');
 const User = require('../models/User');
 
@@ -128,6 +129,42 @@ const createRoom = asyncHandler(async (req, res, next) => {
   const payload = nestFormFields(req.body);
   payload.images = images;
 
+  // Geocode address
+  if (payload.location) {
+    const addressStr = `${payload.location.address}, ${payload.location.city}, ${payload.location.state} ${payload.location.zipCode}`;
+    console.log('Attempting to geocode:', addressStr);
+
+    try {
+      let loc = await geocoder.geocode(addressStr);
+
+      // Fallback 1: Try ZipCode + State (usually very accurate)
+      if (!loc || loc.length === 0) {
+        console.log('Full address failed. Retrying with ZipCode...');
+        loc = await geocoder.geocode(`${payload.location.zipCode}, ${payload.location.state}, India`);
+      }
+
+      // Fallback 2: Try City + State (broadest)
+      if (!loc || loc.length === 0) {
+        console.log('ZipCode failed. Retrying with City and State...');
+        loc = await geocoder.geocode(`${payload.location.city}, ${payload.location.state}, India`);
+      }
+
+      console.log('Geocode result:', loc);
+
+      if (loc && loc.length > 0) {
+        payload.location.coordinates = {
+          latitude: loc[0].latitude,
+          longitude: loc[0].longitude
+        };
+        console.log('Coordinates set:', payload.location.coordinates);
+      } else {
+        console.log('No location found even for city/state');
+      }
+    } catch (err) {
+      console.error('Geocoding error:', err.message);
+    }
+  }
+
   const room = await Room.create(payload);
 
   await room.populate('owner', 'name avatar phone email');
@@ -157,7 +194,7 @@ const updateRoom = asyncHandler(async (req, res, next) => {
         url: result.url,
         publicId: result.publicId
       }));
-      
+
       req.body.images = [...(room.images || []), ...newImages];
     } catch (error) {
       return next(new ErrorResponse('Error uploading images', 400));
@@ -165,6 +202,31 @@ const updateRoom = asyncHandler(async (req, res, next) => {
   }
 
   const updates = nestFormFields(req.body);
+
+  // Geocode address if location fields are updated
+  if (updates.location) {
+    // Merge with existing location data if needed, but simplified assumption here is that if location is updated, enough info is provided or we construct from what we have. 
+    // However, for update, we might only check if address change is significant. 
+    // For safety, let's reconstruct full address from updates or fetch existing if partial update (more complex). 
+    // Assuming frontend sends full location object on update for simplicity or we re-geocode based on provided location fields.
+    // To be safe and simple: construct address string from updates + existing room data if needed.
+
+    const addressToGeocode = {
+      address: updates.location.address || room.location.address,
+      city: updates.location.city || room.location.city,
+      state: updates.location.state || room.location.state,
+      zipCode: updates.location.zipCode || room.location.zipCode
+    };
+
+    const loc = await geocoder.geocode(`${addressToGeocode.address}, ${addressToGeocode.city}, ${addressToGeocode.state} ${addressToGeocode.zipCode}`);
+    if (loc && loc.length > 0) {
+      updates.location = updates.location || {};
+      updates.location.coordinates = {
+        latitude: loc[0].latitude,
+        longitude: loc[0].longitude
+      };
+    }
+  }
   room = await Room.findByIdAndUpdate(req.params.id, updates, {
     new: true,
     runValidators: true
@@ -202,16 +264,18 @@ const deleteRoom = asyncHandler(async (req, res, next) => {
 });
 
 const searchRooms = asyncHandler(async (req, res, next) => {
-  const { q, city, minRent, maxRent, roomType, furnished } = req.query;
+  const { q, minRent, maxRent, roomType, furnished } = req.query;
 
   let query = { isActive: true, status: 'available' };
 
   if (q) {
-    query.$text = { $search: q };
-  }
-
-  if (city) {
-    query['location.city'] = new RegExp(city, 'i');
+    const regex = new RegExp(q, 'i');
+    query.$or = [
+      { title: regex },
+      { 'location.city': regex },
+      { 'location.zipCode': regex },
+      { 'location.address': regex }
+    ];
   }
 
   if (minRent || maxRent) {
@@ -297,9 +361,9 @@ const toggleFavorite = asyncHandler(async (req, res, next) => {
 });
 
 const getFavoriteRooms = asyncHandler(async (req, res, next) => {
-  const rooms = await Room.find({ 
+  const rooms = await Room.find({
     favorites: req.user.id,
-    isActive: true 
+    isActive: true
   })
     .populate('owner', 'name avatar phone')
     .sort({ createdAt: -1 });
