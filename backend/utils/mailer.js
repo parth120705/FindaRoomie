@@ -1,10 +1,10 @@
 const nodemailer = require('nodemailer');
 
-// Hardcode config to eliminate variable issues and force strict SSL
+// Hardcode config to eliminate variable issues
 const config = {
   host: 'smtp.gmail.com',
-  port: 465,
-  secure: true, // Force SSL
+  port: 587,
+  secure: false, // Use STARTTLS
   auth: process.env.SMTP_USER && process.env.SMTP_PASS ? {
     user: (process.env.SMTP_USER || '').trim(),
     pass: (process.env.SMTP_PASS || '').trim(),
