@@ -10,8 +10,21 @@ const useAuthStore = create((set, get) => ({
     set({ loading: true });
     try {
       const { data } = await api.post('/auth/login', { email, password });
+      // Login step 1 success: OTP sent. Do NOT set user yet.
+      set({ loading: false });
+      return data;
+    } catch (error) {
+      set({ loading: false });
+      throw error;
+    }
+  },
+
+  verifyOTP: async (email, otp) => {
+    set({ loading: true });
+    try {
+      const { data } = await api.post('/auth/verify-otp', { email, otp });
       set({ user: data.user, loading: false });
-      // Fetch pending requests count after login
+      // Fetch pending requests count after successful login
       get().fetchPendingRequestsCount();
       return data;
     } catch (error) {
