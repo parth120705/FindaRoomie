@@ -39,7 +39,7 @@ if (process.env.NODE_ENV === 'production') {
 app.use(cors({
   origin: (origin, callback) => {
     const allowed = [
-      process.env.CLIENT_URL || 'http://localhost:5173',
+      process.env.CLIENT_URL,
       'http://localhost:5173',
       'http://localhost:3000'
     ];
@@ -198,7 +198,7 @@ io.on('connection', (socket) => {
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  res.status(500).json({ 
+  res.status(500).json({
     message: 'Something went wrong!',
     error: process.env.NODE_ENV === 'development' ? err.message : {}
   });

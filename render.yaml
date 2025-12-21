@@ -1,0 +1,37 @@
+services:
+  # Backend Service
+  - type: web
+    name: findaroomie-backend
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CLIENT_URL
+        fromService:
+          type: web
+          name: findaroomie-frontend
+          property: url
+      # User MUST add these manually in Dashboard:
+      # - MONGO_URI
+      # - JWT_SECRET
+      # - CLOUDINARY_CLOUD_NAME
+      # - CLOUDINARY_API_KEY
+      # - CLOUDINARY_API_SECRET
+      # - SMTP_HOST / USER / PASS
+
+  # Frontend Static Site
+  - type: web
+    name: findaroomie-frontend
+    env: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: findaroomie-backend
+          property: url
