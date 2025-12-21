@@ -4,7 +4,7 @@ const nodemailer = require('nodemailer');
 const host = (process.env.SMTP_HOST || '').trim();
 const isGmail = host === 'smtp.gmail.com';
 
-const transporter = nodemailer.createTransport({
+const config = {
   ...(isGmail ? { service: 'gmail' } : {
     host: host,
     port: Number(process.env.SMTP_PORT || 587),
@@ -14,14 +14,24 @@ const transporter = nodemailer.createTransport({
     user: (process.env.SMTP_USER || '').trim(),
     pass: (process.env.SMTP_PASS || '').trim(),
   } : undefined,
-  // Debug settings
+  family: 4, // Force IPv4
   logger: true,
   debug: true,
-  // Timeouts
   connectionTimeout: 10000,
   greetingTimeout: 5000,
   socketTimeout: 10000
+};
+
+console.log('Nodemailer Config:', {
+  service: config.service,
+  host: config.host,
+  port: config.port,
+  secure: config.secure,
+  user: config.auth?.user ? 'Set' : 'Missing',
+  family: 4
 });
+
+const transporter = nodemailer.createTransport(config);
 
 async function sendMail({ to, subject, text, html, from }) {
   if (!to) throw new Error('sendMail: "to" is required');
