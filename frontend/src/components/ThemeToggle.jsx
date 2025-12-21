@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
 export default function ThemeToggle() {
-  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
+  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'emerald');
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -12,11 +12,11 @@ export default function ThemeToggle() {
   return (
     <button
       className="btn btn-ghost btn-circle"
-      onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+      onClick={() => setTheme(theme === 'emerald' ? 'night' : 'emerald')}
       aria-label="Toggle theme"
       title="Toggle theme"
     >
-      {theme === 'light' ? <Moon className="w-5 h-5"/> : <Sun className="w-5 h-5"/>}
+      {theme === 'emerald' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
     </button>
   );
 }
