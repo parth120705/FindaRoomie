@@ -10,15 +10,24 @@ const config = {
     pass: (process.env.SMTP_PASS || '').trim(),
   } : undefined,
 
+  // Enable Pooling to reuse connections (better for Gmail)
+  pool: true,
+  maxConnections: 1,
+
   // Network settings
-  family: 4, // Force IPv4 to avoid IPv6 timeouts
+  family: 4,
   logger: true,
   debug: true,
 
-  // Aggressive timeouts for cloud environments
-  connectionTimeout: 60000, // 60s
+  // Relax TLS to avoid handshake timeouts on strict networks
+  tls: {
+    rejectUnauthorized: false
+  },
+
+  // Timeouts
+  connectionTimeout: 30000,
   greetingTimeout: 30000,
-  socketTimeout: 60000
+  socketTimeout: 30000
 };
 
 console.log('Using Explicit Config:', {

@@ -42,13 +42,22 @@ if (process.env.NODE_ENV === 'production') {
 
 app.use(cors({
   origin: (origin, callback) => {
+    const clientUrl = (process.env.CLIENT_URL || '').trim().replace(/\/$/, '');
     const allowed = [
-      process.env.CLIENT_URL,
+      clientUrl,
       'http://localhost:5173',
       'http://localhost:3000'
     ];
+
+    // Allow requests with no origin (like mobile apps or curl requests)
     if (!origin) return callback(null, true);
-    if (allowed.includes(origin)) return callback(null, true);
+
+    // Check match (ignoring trailing slash on origin if present)
+    const normalizedOrigin = origin.replace(/\/$/, '');
+
+    if (allowed.includes(normalizedOrigin)) return callback(null, true);
+
+    console.log('CORS Blocked:', origin, 'Expected:', allowed);
     return callback(new Error('Not allowed by CORS'));
   },
   credentials: true,
