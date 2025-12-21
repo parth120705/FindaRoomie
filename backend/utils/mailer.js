@@ -1,18 +1,26 @@
 const nodemailer = require('nodemailer');
 
 
-const isGmail = process.env.SMTP_HOST === 'smtp.gmail.com';
+const host = (process.env.SMTP_HOST || '').trim();
+const isGmail = host === 'smtp.gmail.com';
 
 const transporter = nodemailer.createTransport({
   ...(isGmail ? { service: 'gmail' } : {
-    host: process.env.SMTP_HOST,
+    host: host,
     port: Number(process.env.SMTP_PORT || 587),
     secure: String(process.env.SMTP_SECURE || '').toLowerCase() === 'true' || Number(process.env.SMTP_PORT) === 465,
   }),
   auth: process.env.SMTP_USER && process.env.SMTP_PASS ? {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
+    user: (process.env.SMTP_USER || '').trim(),
+    pass: (process.env.SMTP_PASS || '').trim(),
   } : undefined,
+  // Debug settings
+  logger: true,
+  debug: true,
+  // Timeouts
+  connectionTimeout: 10000,
+  greetingTimeout: 5000,
+  socketTimeout: 10000
 });
 
 async function sendMail({ to, subject, text, html, from }) {
