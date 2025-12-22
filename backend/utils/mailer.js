@@ -19,7 +19,7 @@ const config = {
   maxConnections: 1,
 
   // Network settings
-  // family: 4, // Removed forced IPv4 as SendGrid handles IPv6 well usually, but can re-add if needed
+  family: 4, // Force IPv4 to prevent Render timeout issues
   logger: true,
   debug: true,
 
