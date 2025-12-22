@@ -1,9 +1,9 @@
 const nodemailer = require('nodemailer');
 
-// Generic Config (Defaults to SMTP2GO as requested)
-const host = (process.env.SMTP_HOST || 'mail.smtp2go.com').trim();
-const secure = String(process.env.SMTP_SECURE || 'false').toLowerCase() === 'true';
-const port = Number(process.env.SMTP_PORT || 2525);
+// Generic Config (Defaults to Gmail as requested)
+const host = (process.env.SMTP_HOST || 'smtp.gmail.com').trim();
+const secure = String(process.env.SMTP_SECURE || 'true').toLowerCase() === 'true';
+const port = Number(process.env.SMTP_PORT || 465);
 
 const config = {
   host: host,
