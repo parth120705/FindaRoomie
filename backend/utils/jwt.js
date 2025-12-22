@@ -23,8 +23,8 @@ const sendTokenResponse = (user, statusCode, res, message = 'Success') => {
     ),
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    // Use lax in development to allow requests from a different port (Vite dev server)
-    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax'
+    // Use 'none' in production for cross-site cookies (Frontend and Backend are on different Render domains)
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
   };
 
   // Remove password from output
@@ -47,7 +47,7 @@ const clearTokenCookie = (res) => {
     expires: new Date(Date.now() + 10 * 1000),
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax'
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax'
   };
 
   res.cookie('token', 'none', options);
